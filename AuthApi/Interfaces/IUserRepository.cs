@@ -4,6 +4,11 @@ namespace AuthApi.Interfaces
 {
     public interface IUserRepository
     {
-        User GetUserByEmail(string email);
+        Task<User?> GetUserByEmailAsync(string email);
+        Task<User?> GetUserByIdAsync(int id);
+        Task<bool> ExistsUserByEmailAsync(string email);
+        Task AddUserAsync(User user);
+        void UpdateUserAsync(User user);
+        void DeleteUserAsync(User user);
     }
 }
