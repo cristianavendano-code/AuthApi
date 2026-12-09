@@ -1,5 +1,6 @@
-﻿using AuthApi.Interfaces;
-using Microsoft.AspNetCore.Http;
+﻿using AuthApi.DTO;
+using AuthApi.Interfaces;
+using AuthApi.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AuthApi.Controllers
@@ -8,13 +9,21 @@ namespace AuthApi.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        private readonly IConfiguration _config;
-        private readonly IUserRepository _userRepository;
+        private readonly IAuthService _authService;
 
-        public AuthController(IConfiguration config, IUserRepository userRepository)
+        public AuthController(IAuthService authService)
         {
-            _config = config;
-            _userRepository = userRepository;
+            _authService = authService;
+        }
+
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
+        {
+            await _authService.RegisterAsync(request);
+            return StatusCode(StatusCodes.Status201Created, new
+            {
+                message = "User registered. Check your email to activate the account."
+            });
         }
 
 
