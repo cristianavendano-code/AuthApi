@@ -26,6 +26,15 @@ namespace AuthApi.Controllers
             });
         }
 
+        [HttpGet("activate-account")]
+        //aqui va dto para token
+        public async Task<IActionResult> ActivateAccount([FromBody] string token)
+        {
+            await _authService.ActivateAccountAsync(token);
+            return Ok(new { message = "Account activated successfully." });
+        }
+
+        //integrar login
 
     }
 }
