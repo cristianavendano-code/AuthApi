@@ -1,21 +1,21 @@
 ﻿namespace AuthApi.DTO
 {
-    public record RegisterRequestDto(
-        string FirstName,
-        string LastName,
-        DateOnly DateOfBirth,
-        string Email,
-        string Password
-        );
+    public class RegisterRequestDto {
+        public required string FirstName { get; set; }
+        public required string LastName { get; set; }
+        public required DateOnly DateOfBirth {  get; set; }
+        public required string Email { get; set; }
+        public required string Password {  get; set; }
+        }
 
-    public record LoginRequestDto(
-        string Email,
-        string Password
-        );
+    public class LoginRequestDto {
+        public required string Email { get; set; }
+        public required string Password { get; set; }
+        }
 
-    public record AuthResponseDto(
-        string Token,
-        string Email,
-        string FullName
-        );
+    public class AuthResponseDto {
+        public required string Token { get; set; }
+        public required string Email { get; set; }
+        public required string FullName { get; set; }
+        };
 }

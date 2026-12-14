@@ -51,9 +51,9 @@ namespace AuthApi.Services
             await SendValidationEmailAsync(user);
         }
 
-        public async Task ActivateAccountAsync(string token)
+        public async Task ActivateAccountAsync(ActivateAccountRequestDto request)
         {
-            var normalizedToken = token.Trim();
+            var normalizedToken = request.Token.Trim();
 
             var savedToken = await _context.Tokens.Include(t => t.User).FirstOrDefaultAsync(t => t.TokenString == normalizedToken);
 

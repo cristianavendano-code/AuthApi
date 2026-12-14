@@ -19,22 +19,30 @@ namespace AuthApi.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
         {
-            await _authService.RegisterAsync(request);
-            return StatusCode(StatusCodes.Status201Created, new
+            // add logic here
+            try
             {
-                message = "User registered. Check your email to activate the account."
-            });
+                await _authService.RegisterAsync(request);
+                return StatusCode(StatusCodes.Status201Created, new
+                {
+                    message = "User registered. Check your email to activate the account."
+                });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
+
         }
 
         [HttpGet("activate-account")]
-        //aqui va dto para token
-        public async Task<IActionResult> ActivateAccount([FromBody] string token)
+        public async Task<IActionResult> ActivateAccount([FromBody] ActivateAccountRequestDto request)
         {
-            await _authService.ActivateAccountAsync(token);
+            await _authService.ActivateAccountAsync(request);
             return Ok(new { message = "Account activated successfully." });
         }
 
-        //integrar login
+        //add login
 
     }
 }
