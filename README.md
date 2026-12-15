@@ -1,36 +1,36 @@
 # AuthApi
 
-API RESTful de autenticación y gestión de acceso construida con **ASP.NET Core**, **Entity Framework Core** y **PostgreSQL**, con hash de contraseñas mediante **Argon2**, activación de cuenta por código de 6 dígitos vía **MailKit (SMTP)** y emisión de tokens **JWT**.
+A RESTful authentication and access management API built with **ASP.NET Core**, **Entity Framework Core**, and **PostgreSQL**, featuring **Argon2** password hashing, 6-digit account activation codes sent via **MailKit (SMTP)**, and **JWT** token issuance.
 
 ---
 
-## Para qué sirve esta API
+## What This API Is For
 
-`AuthApi` centraliza el ciclo de acceso de usuarios para aplicaciones web o móviles:
+`AuthApi` centralizes the user access lifecycle for web or mobile applications:
 
-* **Registro de usuarios (`POST /api/auth/register`):** Normaliza el correo, valida duplicados, asigna el rol por defecto (`USER`), hashea la contraseña con **Argon2**, crea el usuario deshabilitado (`Enabled = false`), genera un código de activación de 6 dígitos con expiración y envía un correo con el código y el enlace hacia la pantalla de activación del frontend.
-* **Activación de cuenta (`POST /api/auth/activate-account`):** Valida que el código de 6 dígitos exista, no haya sido utilizado y no esté expirado; si todo es válido, habilita la cuenta (`Enabled = true`) y marca la fecha de validación.
-* **Inicio de sesión (`POST /api/auth/login`):** Verifica credenciales contra **Argon2**, comprueba que la cuenta esté activa y no bloqueada, y devuelve un **JWT** junto con los datos básicos del usuario.
+* **User Registration (`POST /api/auth/register`):** Normalizes the email address, checks for duplicates, assigns the default role (`USER`), hashes the password with **Argon2**, creates the user in a disabled state (`Enabled = false`), generates a 6-digit activation code with an expiration window, and sends an email containing both the code and a direct link to the frontend activation screen.
+* **Account Activation (`POST /api/auth/activate-account`):** Validates that the 6-digit code exists, has not been used yet, and has not expired; if valid, enables the account (`Enabled = true`) and records the validation timestamp.
+* **User Login (`POST /api/auth/login`):** Verifies credentials using **Argon2**, checks that the account is enabled and not locked, and returns a **JWT** along with basic user details.
 
 ---
 
-## Stack tecnológico
+## Tech Stack
 
 * **Framework:** ASP.NET Core Web API
-* **ORM / Base de datos:** Entity Framework Core + PostgreSQL
-* **Seguridad / Auth:** Argon2 + JWT Bearer (`System.IdentityModel.Tokens.Jwt` / `Microsoft.IdentityModel.Tokens`)
-* **Correo:** MailKit (SMTP)
+* **ORM / Database:** Entity Framework Core + PostgreSQL
+* **Security / Auth:** Argon2 + JWT Bearer (`System.IdentityModel.Tokens.Jwt` / `Microsoft.IdentityModel.Tokens`)
+* **Email:** MailKit (SMTP)
 
 ---
 
-## Qué configurar y qué mover (`appsettings.json`)
+## Configuration & What to Change (`appsettings.json`)
 
-Antes de ejecutar el proyecto, revisa y ajusta las secciones de configuración según tu entorno (desarrollo local con Docker/MailDev o producción):
+Before running the project, review and adjust the configuration sections according to your environment (local development with Docker/MailDev or production):
 
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=auth_db;Username=postgres;Password=TU_PASSWORD"
+    "DefaultConnection": "Host=localhost;Port=5432;Database=auth_db;Username=postgres;Password=YOUR_PASSWORD"
   },
   "MailSettings": {
     "Host": "localhost",
@@ -45,7 +45,7 @@ Antes de ejecutar el proyecto, revisa y ajusta las secciones de configuración s
     "ActivationUrl": "http://localhost:4200/activate-account"
   },
   "Jwt": {
-    "SecretKey": "CAMBIA_ESTA_CLAVE_POR_UNA_LARGA_Y_SECRETA_MIN_32_CHARS",
+    "SecretKey": "CHANGE_THIS_KEY_TO_A_LONG_SECRET_AT_LEAST_32_CHARS",
     "Issuer": "AuthApi",
     "Audience": "AuthApiClient",
     "ExpirationMinutes": 60
@@ -53,33 +53,33 @@ Antes de ejecutar el proyecto, revisa y ajusta las secciones de configuración s
 }
 ```
 
-### Qué conviene mover o cambiar según el entorno
+### What to Update Per Environment
 
-* **`ConnectionStrings:DefaultConnection`:** Cambia host, puerto, nombre de base de datos y credenciales según tu instancia de PostgreSQL.
-* **`MailSettings`:** En local puedes usar **MailDev** o **Mailtrap**; en producción apunta a tu proveedor SMTP real, habilita SSL/TLS y guarda credenciales en variables de entorno o *User Secrets* (no dejes secretos reales en el repositorio).
-* **`Mailing:ActivationUrl`:** Apunta a la ruta de tu frontend donde el usuario ingresa el código de 6 dígitos (por ejemplo `http://localhost:4200/activate-account` en desarrollo o tu dominio real en producción).
-* **`Jwt:SecretKey` y `Jwt:ExpirationMinutes`:** Usa una clave secreta robusta en producción y ajusta la duración del token según el nivel de seguridad que requieras.
+* **`ConnectionStrings:DefaultConnection`:** Update host, port, database name, and credentials to match your PostgreSQL instance.
+* **`MailSettings`:** Locally, you can use **MailDev** or **Mailtrap**; in production, point this to your real SMTP provider, enable SSL/TLS, and store credentials in environment variables or *User Secrets* (never commit real secrets to the repository).
+* **`Mailing:ActivationUrl`:** Point this to the frontend route where the user enters their 6-digit code (e.g., `http://localhost:4200/activate-account` in development or your live domain in production).
+* **`Jwt:SecretKey` & `Jwt:ExpirationMinutes`:** Use a strong, secret signing key in production and adjust token expiration time according to your security requirements.
 
 ---
 
-## Cómo usar la API
+## How to Use the API
 
-### 1. Preparar base de datos y servicios
-1. Levanta **PostgreSQL** (y tu servidor de correo de pruebas como **MailDev**, si aplica).
-2. Aplica las migraciones de Entity Framework Core para crear las tablas de roles, usuarios y tokens:
+### 1. Prepare the Database & Services
+1. Start **PostgreSQL** (and your local test SMTP server such as **MailDev**, if applicable).
+2. Apply Entity Framework Core migrations to create the roles, users, and tokens tables:
    ```bash
    dotnet ef database update
    ```
-3. Inicia la API:
+3. Run the API:
    ```bash
    dotnet run
    ```
 
-### 2. Flujo de uso (Endpoints)
+### 2. Endpoint Flow
 
-> Revisa la ruta base de tu controlador (`[Route("api/[controller]")]` -> `/api/auth` si el controlador se llama `AuthController`).
+> Check your controller's base route (`[Route("api/[controller]")]` -> `/api/auth` if the controller is named `AuthController`).
 
-#### A) Registrar usuario
+#### A) Register a User
 * **Endpoint:** `POST /api/auth/register`
 * **Body:**
   ```json
@@ -87,15 +87,15 @@ Antes de ejecutar el proyecto, revisa y ajusta las secciones de configuración s
     "firstName": "Cristian",
     "lastName": "Avendano",
     "dateOfBirth": "2006-01-10",
-    "email": "usuario@ejemplo.com",
-    "password": "PasswordSeguro123!"
+    "email": "user@example.com",
+    "password": "SecurePassword123!"
   }
   ```
-* **Respuestas:**
-  * `201 Created`: Usuario creado y correo de activación enviado.
-  * `400 Bad Request`: Datos inválidos, correo ya registrado o rol por defecto faltante.
+* **Responses:**
+  * `201 Created`: User created and activation email sent.
+  * `400 Bad Request`: Invalid input data, email already registered, or missing default role.
 
-#### B) Activar cuenta
+#### B) Activate Account
 * **Endpoint:** `POST /api/auth/activate-account`
 * **Body:**
   ```json
@@ -103,27 +103,27 @@ Antes de ejecutar el proyecto, revisa y ajusta las secciones de configuración s
     "token": "123456"
   }
   ```
-* **Respuestas:**
-  * `200 OK`: Cuenta activada.
-  * `400 Bad Request`: Código inválido, ya usado o expirado.
+* **Responses:**
+  * `200 OK`: Account activated successfully.
+  * `400 Bad Request`: Invalid, already used, or expired code.
 
-#### C) Iniciar sesión
+#### C) Login
 * **Endpoint:** `POST /api/auth/login`
 * **Body:**
   ```json
   {
-    "email": "usuario@ejemplo.com",
-    "password": "PasswordSeguro123!"
+    "email": "user@example.com",
+    "password": "SecurePassword123!"
   }
   ```
-* **Respuestas:**
-  * `200 OK`: Devuelve el token JWT y datos del usuario (`token`, `email`, `fullName`, `role`).
-  * `400 Bad Request`: Cuenta aún no activada o bloqueada.
-  * `401 Unauthorized`: Correo o contraseña incorrectos.
+* **Responses:**
+  * `200 OK`: Returns the JWT and user details (`token`, `email`, `fullName`, `role`).
+  * `400 Bad Request`: Account not yet activated or locked.
+  * `401 Unauthorized`: Incorrect email or password.
 
 ---
 
-## Notas de desarrollo
+## Development Notes
 
-* Las contraseñas no se almacenan en texto plano; se verifican mediante **Argon2**.
-* Para endpoints protegidos en el futuro, envía el JWT en el header `Authorization: Bearer <tu_token>`.
+* Passwords are never stored in plain text; they are verified using **Argon2**.
+* For protected endpoints, send the JWT in the request header as `Authorization: Bearer <your_token>`.
