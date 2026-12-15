@@ -1,5 +1,6 @@
 ﻿using AuthApi.DTO;
 using AuthApi.Interfaces;
+using AuthApi.Models;
 using AuthApi.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,7 +20,6 @@ namespace AuthApi.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
         {
-            // add logic here
             try
             {
                 await _authService.RegisterAsync(request);
@@ -42,7 +42,23 @@ namespace AuthApi.Controllers
             return Ok(new { message = "Account activated successfully." });
         }
 
-        //add login
+        [HttpPost("login")]
+        public async Task<IActionResult> login([FromBody] LoginRequestDto request)
+        {
+            try
+            {
+                var response = await _authService.LoginAsync(request);
+                return Ok(response);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
 
     }
 }

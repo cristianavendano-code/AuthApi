@@ -36,7 +36,7 @@ builder.Services.AddOpenApi();
 //});
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var jwtSecret = jwtSettings["Secret"]
+var jwtSecret = jwtSettings["SecretKey"]
     ?? throw new InvalidOperationException("JwtSettings:Secret is missing.");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
