@@ -50,6 +50,7 @@ namespace AuthApi.Services
                 Enabled = false,
                 AccountLocked = false,
                 RoleId = defaultRole.Id,
+                Role = defaultRole
             };
 
             await _userRepository.AddUserAsync(user);
@@ -90,7 +91,7 @@ namespace AuthApi.Services
         {
             var normalizedEmail = request.Email.Trim().ToLowerInvariant();
 
-            var user = await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == normalizedEmail);
+            var user = await _userRepository.GetUserByEmailAsync(normalizedEmail);
 
             if (user == null || !Argon2.Verify(user.PasswordHash, request.Password))
             {

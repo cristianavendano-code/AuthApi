@@ -27,13 +27,13 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-//builder.Services.AddCors(options =>
-//{
-//    options.AddPolicy("AllowFrontend", policy =>
-//        policy.WithOrigins("http://localhost:4200") // ajustar al front
-//              .AllowAnyHeader()
-//              .AllowAnyMethod());
-//});
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+        policy.WithOrigins("http://localhost:4200") // ajustar al front
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var jwtSecret = jwtSettings["SecretKey"]

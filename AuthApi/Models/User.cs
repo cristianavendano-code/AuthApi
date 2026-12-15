@@ -13,7 +13,6 @@
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedDate { get; set; }
         public int RoleId { get; set; }
-        public Role Role { get; set; } = null!;
-        public string FullName => $"{FirstName} {LastName}".Trim();
+        public required Role Role { get; set; }
     }
 }

@@ -35,12 +35,27 @@ namespace AuthApi.Services
             message.To.Add(MailboxAddress.Parse(toEmail));
             message.Subject = "Account Activation Code";
 
+            var activationUrl = _configuration["Mailing:ActivationUrl"];
+
             message.Body = new BodyBuilder
             {
                 HtmlBody = $@"
+                <div style=""font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto;"">
                     <h3>Hello {fullName},</h3>
                     <p>Thank you for registering. Use this activation code to activate your account:</p>
-                    <h2>{activationCode}</h2>"
+                    <h2 style=""letter-spacing: 4px; background: #f4f4f5; padding: 12px 16px; display: inline-block; border-radius: 6px;"">
+                        {activationCode}
+                    </h2>
+                    <p style=""margin-top: 20px;"">
+                        <a href=""{activationUrl}""
+                           style=""display: inline-block; padding: 10px 20px; background-color: #2563eb; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold;"">
+                            Activate your account
+                        </a>
+                    </p>
+                    <p style=""font-size: 12px; color: #6b7280;"">
+                        If the button doesn't work, open this link: {activationUrl}
+                    </p>
+                </div>"
             }.ToMessageBody();
 
             using var client = new SmtpClient();

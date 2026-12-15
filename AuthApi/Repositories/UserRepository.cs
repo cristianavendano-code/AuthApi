@@ -26,7 +26,7 @@ namespace AuthApi.Repositories
 
         public async Task<bool> ExistsUserByEmailAsync(string email)
         {
-            return await _context.Users.Include(u => u.Role).AnyAsync(u => u.Email == email);
+            return await _context.Users.AnyAsync(u => u.Email == email);
         }
             
         public async Task<User?> GetUserByEmailAsync(string email)

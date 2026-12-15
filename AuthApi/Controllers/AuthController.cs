@@ -30,16 +30,37 @@ namespace AuthApi.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                return Conflict(new { message = ex.Message });
+                return BadRequest(new { message = ex.Message });
             }
+            catch (Exception)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    message = "An unexpected error occurred while registering."
+                });
 
+            }
         }
 
-        [HttpGet("activate-account")]
+        [HttpPost("activate-account")]
         public async Task<IActionResult> ActivateAccount([FromBody] ActivateAccountRequestDto request)
         {
-            await _authService.ActivateAccountAsync(request);
-            return Ok(new { message = "Account activated successfully." });
+            try
+            {
+                await _authService.ActivateAccountAsync(request);
+                return Ok(new { message = "Account activated successfully." });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    message = "An unexpected error occurred while activating your account."
+                });
+            }
         }
 
         [HttpPost("login")]
@@ -58,7 +79,13 @@ namespace AuthApi.Controllers
             {
                 return BadRequest(new { message = ex.Message });
             }
+            catch (Exception)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    message = "An unexpected error occurred while logging in."
+                });
+            }
         }
-
     }
 }
