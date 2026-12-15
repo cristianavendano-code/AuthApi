@@ -84,11 +84,11 @@ Before running the project, review and adjust the configuration sections accordi
 * **Body:**
   ```json
   {
-    "firstName": "Cristian",
-    "lastName": "Avendano",
-    "dateOfBirth": "2006-01-10",
-    "email": "user@example.com",
-    "password": "SecurePassword123!"
+    "firstName": "Petter",
+    "lastName": "Smith",
+    "dateOfBirth": "2000-01-01",
+    "email": "petter@example.com",
+    "password": "MyPassword123!"
   }
   ```
 * **Responses:**
@@ -112,8 +112,8 @@ Before running the project, review and adjust the configuration sections accordi
 * **Body:**
   ```json
   {
-    "email": "user@example.com",
-    "password": "SecurePassword123!"
+    "email": "petter@example.com",
+    "password": "MiPassword123!"
   }
   ```
 * **Responses:**
